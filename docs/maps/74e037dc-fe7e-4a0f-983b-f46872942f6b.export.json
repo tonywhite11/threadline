@@ -1,0 +1,347 @@
+{
+  "title": "Red meat",
+  "createdAt": "2026-09-29T06:33:20.527Z",
+  "provider": "claude",
+  "model": "claude-sonnet-5",
+  "usage": {
+    "input": 24349,
+    "output": 5656
+  },
+  "sources": [
+    {
+      "id": "n1",
+      "parent": null,
+      "depth": 0,
+      "status": "done",
+      "url": "https://en.wikipedia.org/wiki/Red_meat",
+      "kind": "web",
+      "title": "Red meat",
+      "summary": "This Wikipedia article defines \"red meat\" in nutritional versus culinary contexts and reviews its nutritional content, health risks (cancer, cardiovascular disease, diabetes, IBD), and associated environmental impacts. It also covers guidelines from health organizations and evidence of industry-funded research bias in favor of red meat consumption.",
+      "insights": [
+        {
+          "title": "IARC classifies unprocessed red meat as probable carcinogen",
+          "kind": "evidence",
+          "explanation": "This is a major international scientific classification underpinning public health concerns about red meat and cancer risk.",
+          "quote": "the International Agency for Research on Cancer (IARC) classified unprocessed red meat as \"probably carcinogenic to humans (Group 2A)",
+          "link": "https://en.wikipedia.org/wiki/Red_meat#:~:text=the%20International%20Agency%20for%20Research,carcinogenic%20to%20humans%20(Group%202A)"
+        },
+        {
+          "title": "Processed meat classified as carcinogenic (Group 1)",
+          "kind": "evidence",
+          "explanation": "This stronger classification distinguishes processed meat from unprocessed red meat in terms of certainty of cancer risk.",
+          "quote": "The IARC classified processed meat as carcinogenic to humans (Group 1), based on \"sufficient evidence in humans that the consumption of processed meat causes colorectal cancer.",
+          "link": "https://en.wikipedia.org/wiki/Red_meat#:~:text=The%20IARC%20classified%20processed%20meat,processed%20meat%20causes%20colorectal%20cancer."
+        },
+        {
+          "title": "Quantified colorectal cancer risk increase",
+          "kind": "evidence",
+          "explanation": "Provides a concrete dose-response estimate researchers can use to quantify risk from red meat intake.",
+          "quote": "there is a 17% higher risk of colorectal cancer for every 100 g of unprocessed red meat consumed daily",
+          "link": "https://en.wikipedia.org/wiki/Red_meat#:~:text=there%20is%20a%2017%25%20higher,unprocessed%20red%20meat%20consumed%20daily"
+        },
+        {
+          "title": "WCRF recommends limiting red meat intake",
+          "kind": "evidence",
+          "explanation": "This is a concrete, actionable dietary guideline from a major health authority.",
+          "quote": "The World Cancer Research Fund recommends minimizing consumption of processed meat and limiting red meat to no more than three portions per week, which is equivalent to about 350–500g (12–18oz) cooked weight.",
+          "link": "https://en.wikipedia.org/wiki/Red_meat#:~:text=The%20World%20Cancer%20Research%20Fund,about%20350%E2%80%93500g%20(12%E2%80%9318oz)%20cooked%20weight."
+        },
+        {
+          "title": "Industry funding linked to favorable red meat findings",
+          "kind": "caveat",
+          "explanation": "Highlights a potential conflict-of-interest bias in red meat research, contrasting with more unfavorable outcomes from independent studies.",
+          "quote": "nutritional studies on red meat consumption funded by the meat industry reported favorable (20.7%) or neutral (79.3%) cardiovascular outcomes for red meat intake",
+          "link": "https://en.wikipedia.org/wiki/Red_meat#:~:text=nutritional%20studies%20on%20red%20meat,outcomes%20for%20red%20meat%20intake"
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "parent": "n1",
+      "depth": 1,
+      "status": "done",
+      "url": "https://www.who.int/news-room/questions-and-answers/item/cancer-carcinogenicity-of-the-consumption-of-red-meat-and-processed-meat",
+      "kind": "web",
+      "title": "Carcinogenicity of red and processed meat",
+      "summary": "This WHO source defines red meat and processed meat and explains the IARC cancer hazard classifications assigned to each, along with associated cancer risks and dietary context. It is directly relevant to the researched Wikipedia topic as an authoritative source on red meat's cancer risk classification and definitions.",
+      "insights": [
+        {
+          "title": "Definition of red meat",
+          "kind": "context",
+          "explanation": "This is the core nutritional/scientific definition of red meat that underpins classification and health discussions on the topic.",
+          "quote": "Red meat refers to all mammalian muscle meat, including beef, veal, pork, lamb, mutton, horse and goat.",
+          "link": "https://www.who.int/news-room/questions-and-answers/item/cancer-carcinogenicity-of-the-consumption-of-red-meat-and-processed-meat#:~:text=Red%20meat%20refers%20to%20all,lamb%2C%20mutton%2C%20horse%20and%20goat."
+        },
+        {
+          "title": "Red meat classified Group 2A",
+          "kind": "evidence",
+          "explanation": "This is a key evidentiary finding establishing red meat's cancer hazard classification, central to the health risk section of the topic.",
+          "quote": "Red meat has been classified as Group 2A, probably carcinogenic to humans.",
+          "link": "https://www.who.int/news-room/questions-and-answers/item/cancer-carcinogenicity-of-the-consumption-of-red-meat-and-processed-meat#:~:text=Red%20meat%20has%20been%20classified,2A%2C%20probably%20carcinogenic%20to%20humans."
+        },
+        {
+          "title": "Basis of the 2A classification",
+          "kind": "evidence",
+          "explanation": "Explains the type and strength of evidence behind the classification, important for accurately representing scientific certainty (or lack thereof) regarding red meat and cancer.",
+          "quote": "the classification is based on limited evidence from observational studies showing positive associations between eating red meat and developing colorectal cancer as well as strong mechanistic evidence",
+          "link": "https://www.who.int/news-room/questions-and-answers/item/cancer-carcinogenicity-of-the-consumption-of-red-meat-and-processed-meat#:~:text=the%20classification%20is%20based%20on,well%20as%20strong%20mechanistic%20evidence"
+        },
+        {
+          "title": "Cancers linked to red meat",
+          "kind": "evidence",
+          "explanation": "Specifies which cancers are associated with red meat consumption and the varying strength of evidence, directly relevant to the health risks section of the topic.",
+          "quote": "The strongest evidence suggests that eating red meat is linked to colorectal cancer, although the evidence is still limited. There is also some evidence that it may be linked to pancreatic and prostate cancers.",
+          "link": "https://www.who.int/news-room/questions-and-answers/item/cancer-carcinogenicity-of-the-consumption-of-red-meat-and-processed-meat#:~:text=The%20strongest%20evidence%20suggests%20that,to%20pancreatic%20and%20prostate%20cancers."
+        },
+        {
+          "title": "No established safe intake level",
+          "kind": "caveat",
+          "explanation": "A caveat showing scientific uncertainty about safe consumption thresholds, tempering claims about red meat risk and guiding future WHO guideline development.",
+          "quote": "the data available for evaluation did not permit a conclusion at the time of the original assessment about whether a safe level exists",
+          "link": "https://www.who.int/news-room/questions-and-answers/item/cancer-carcinogenicity-of-the-consumption-of-red-meat-and-processed-meat#:~:text=the%20data%20available%20for%20evaluation,whether%20a%20safe%20level%20exists"
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "parent": "n1",
+      "depth": 1,
+      "status": "done",
+      "url": "https://www.wcrf.org/research-policy/evidence-for-our-recommendations/limit-red-processed-meat/",
+      "kind": "web",
+      "title": "Limit consumption of red and processed meat | Recommendation evidence",
+      "summary": "This is a World Cancer Research Fund evidence page outlining official recommendations and scientific rationale for limiting red and processed meat intake, focusing on colorectal cancer risk, definitions, mechanisms, and public health policy. It directly supports the Wikipedia red meat article's coverage of definitions, cancer risk evidence, and health guidelines.",
+      "insights": [
+        {
+          "title": "Definition of Red Meat",
+          "kind": "context",
+          "explanation": "This is a widely-cited nutritional/scientific definition of red meat used by major health bodies, directly relevant to the article's definitional section.",
+          "quote": "The term ‘red meat’ means all types of muscle meat from a mammal, including beef, veal, pork, lamb, mutton, horse, and goat.",
+          "link": "https://www.wcrf.org/research-policy/evidence-for-our-recommendations/limit-red-processed-meat/#:~:text=The%20term%20%E2%80%98red%20meat%E2%80%99%20means,lamb%2C%20mutton%2C%20horse%2C%20and%20goat."
+        },
+        {
+          "title": "Processed Meat Convincingly Linked to Colorectal Cancer",
+          "kind": "evidence",
+          "explanation": "This is a strong evidence-based claim from a major cancer research body, central to the article's health risk discussion.",
+          "quote": "There is convincing evidence that consumption of processed meat is a cause of colorectal cancer.",
+          "link": "https://www.wcrf.org/research-policy/evidence-for-our-recommendations/limit-red-processed-meat/#:~:text=There%20is%20convincing%20evidence%20that,a%20cause%20of%20colorectal%20cancer."
+        },
+        {
+          "title": "Red Meat Probable Cancer Cause",
+          "kind": "evidence",
+          "explanation": "Distinguishes the weaker but still significant evidence level for red meat versus the 'convincing' evidence for processed meat, an important nuance for the article.",
+          "quote": "Consumption of red meat is probably a cause of colorectal cancer.",
+          "link": "https://www.wcrf.org/research-policy/evidence-for-our-recommendations/limit-red-processed-meat/#:~:text=Consumption%20of%20red%20meat%20is,a%20cause%20of%20colorectal%20cancer."
+        },
+        {
+          "title": "Recommended Weekly Limit",
+          "kind": "evidence",
+          "explanation": "This gives a concrete, quantified public health guideline that the article could cite regarding recommended intake limits.",
+          "quote": "If you eat red meat, limit consumption to no more than about three portions per week. This is equivalent to about 350–500g (about 12–18oz) cooked weight.",
+          "link": "https://www.wcrf.org/research-policy/evidence-for-our-recommendations/limit-red-processed-meat/#:~:text=If%20you%20eat%20red%20meat%2C,350%E2%80%93500g%20(about%2012%E2%80%9318oz)%20cooked%20weight."
+        },
+        {
+          "title": "Biological Mechanisms Linking Meat to Cancer",
+          "kind": "evidence",
+          "explanation": "Explains a specific biochemical mechanism by which red/processed meat may cause cancer, useful for the article's discussion of health risks and their causes.",
+          "quote": "Haem iron, which is present at high levels in red and processed meat, promotes colorectal tumorigenesis by stimulating the endogenous formation of carcinogenic N-nitroso compounds.",
+          "link": "https://www.wcrf.org/research-policy/evidence-for-our-recommendations/limit-red-processed-meat/#:~:text=Haem%20iron%2C%20which%20is%20present,formation%20of%20carcinogenic%20N%2Dnitroso%20compounds."
+        }
+      ]
+    },
+    {
+      "id": "n4",
+      "parent": "n1",
+      "depth": 1,
+      "status": "done",
+      "url": "https://doi.org/10.1093/eurheartj/ehad336",
+      "kind": "web",
+      "title": "Red meat consumption, cardiovascular diseases, and diabetes: a systematic review and meta-analysis",
+      "summary": "This is an OpenAlex abstract page for a 2023 European Heart Journal systematic review and meta-analysis examining associations between unprocessed and processed red meat consumption and cardiovascular disease (CVD), its subtypes, type 2 diabetes mellitus (T2DM), and gestational diabetes mellitus (GDM). It directly supports the Wikipedia article's claims on red meat's cardiovascular and diabetes health risks by providing quantitative pooled risk estimates from a large body of observational evidence.",
+      "insights": [
+        {
+          "title": "Large-scale meta-analysis methodology",
+          "kind": "context",
+          "explanation": "Describes the systematic review methodology underpinning the pooled risk estimates, relevant to how the Wikipedia article's health-risk claims are evidenced.",
+          "quote": "Two researchers independently screened studies from PubMed, Web of Science, Embase, and the Cochrane Library for observational studies and randomized controlled trials (RCTs) published by 30 June 2022.",
+          "link": "https://doi.org/10.1093/eurheartj/ehad336#:~:text=Two%20researchers%20independently%20screened%20studies,published%20by%2030%20June%202022."
+        },
+        {
+          "title": "Scale of the evidence base",
+          "kind": "evidence",
+          "explanation": "Establishes the very large combined sample size behind the findings, lending weight to the associations reported for the topic's cardiovascular disease and diabetes sections.",
+          "quote": "Forty-three observational studies (N = 4 462 810, 61.7% women) for CVD and 27 observational studies (N = 1 760 774, 64.4% women) for diabetes were included.",
+          "link": "https://doi.org/10.1093/eurheartj/ehad336#:~:text=Forty%2Dthree%20observational%20studies%20(N%20%3D,women)%20for%20diabetes%20were%20included."
+        },
+        {
+          "title": "Quantified CVD risk from red meat",
+          "kind": "evidence",
+          "explanation": "Provides specific dose-related hazard ratios linking both unprocessed and processed red meat to cardiovascular disease risk, a core statistic for the topic's health-risk review.",
+          "quote": "Red meat consumption was positively associated with CVD [hazard ratio (HR) 1.11, 95% confidence interval (CI) 1.05 to 1.16 for unprocessed red meat (per 100 g/day increment); 1.26, 95% CI 1.18 to 1.35 for processed red meat (per 50 g/day increment)]",
+          "link": "https://doi.org/10.1093/eurheartj/ehad336#:~:text=Red%20meat%20consumption%20was%20positively,meat%20(per%2050%20g%2Fday%20increment)%5D"
+        },
+        {
+          "title": "Stronger risk in western settings, no sex difference",
+          "kind": "evidence",
+          "explanation": "Adds nuance that geographic/dietary setting modifies risk magnitude while sex does not, informing how the topic should characterize variability in red meat's health effects.",
+          "quote": "The associations with stroke and T2DM were higher in western settings, with no difference by sex.",
+          "link": "https://doi.org/10.1093/eurheartj/ehad336#:~:text=The%20associations%20with%20stroke%20and,with%20no%20difference%20by%20sex."
+        },
+        {
+          "title": "Call for mechanistic research and planetary health framing",
+          "kind": "claim",
+          "explanation": "The authors' concluding recommendation links red meat's health effects to environmental ('planetary') health, echoing the topic's coverage of both health risks and environmental impacts.",
+          "quote": "Better understanding of the mechanisms is needed to facilitate improving cardiometabolic and planetary health.",
+          "link": "https://doi.org/10.1093/eurheartj/ehad336#:~:text=Better%20understanding%20of%20the%20mechanisms,improving%20cardiometabolic%20and%20planetary%20health."
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "from": "n1",
+      "to": "n3"
+    },
+    {
+      "from": "n1",
+      "to": "n4"
+    }
+  ],
+  "synthesis": {
+    "overview": "The sources collectively establish that red meat, defined consistently across sources as all mammalian muscle meat (beef, veal, pork, lamb, mutton, horse, goat), is associated with elevated risks of colorectal cancer, cardiovascular disease, and type 2 diabetes, with processed meat carrying stronger evidence of harm than unprocessed red meat. Major health authorities (IARC/WHO, WCRF) converge on classifying red meat as a probable and processed meat as a convincing/established cause of colorectal cancer, while a large 2023 meta-analysis extends risk quantification to cardiovascular and metabolic outcomes. Sources note biological mechanisms (e.g., haem iron promoting carcinogenic compounds) and offer concrete dietary guidance (limiting red meat to ~3 portions/week), while also flagging scientific uncertainty (no established safe intake threshold) and potential industry bias in some research findings.",
+    "gaps": [
+      "What is the actual safe or threshold intake level of red meat below which cancer or cardiovascular risk is not elevated, since sources note this has not been established?",
+      "How do the specific mechanisms linking red meat to cardiovascular disease and diabetes compare to the haem-iron mechanism described for cancer, given that n4 calls for more mechanistic research?",
+      "To what extent does industry funding bias affect the cancer-risk literature specifically (as opposed to the cardiovascular literature flagged in n1), and how might this affect the certainty of IARC/WCRF classifications?",
+      "How do environmental ('planetary health') impacts of red meat, mentioned briefly in n1 and n4, quantitatively relate to or trade off against the health risks discussed?"
+    ],
+    "themes": [
+      {
+        "title": "Consistent definition of red meat across authorities",
+        "verdict": "agree",
+        "summary": "WHO/IARC and WCRF both define red meat identically as all mammalian muscle meat including beef, veal, pork, lamb, mutton, horse, and goat, providing a stable definitional foundation for health discussions.",
+        "insights": [
+          {
+            "source": "n2",
+            "index": 0
+          },
+          {
+            "source": "n3",
+            "index": 0
+          }
+        ]
+      },
+      {
+        "title": "Cancer classification: red meat probable, processed meat convincing/certain",
+        "verdict": "agree",
+        "summary": "IARC and WCRF sources agree that unprocessed red meat is classified as a probable (Group 2A) cause of colorectal cancer based on limited observational evidence plus strong mechanistic evidence, while processed meat is classified as a definite/convincing carcinogen (Group 1) with sufficient human evidence, with colorectal cancer showing the strongest link and pancreatic/prostate cancers showing weaker associations.",
+        "insights": [
+          {
+            "source": "n1",
+            "index": 0
+          },
+          {
+            "source": "n1",
+            "index": 1
+          },
+          {
+            "source": "n2",
+            "index": 1
+          },
+          {
+            "source": "n2",
+            "index": 2
+          },
+          {
+            "source": "n2",
+            "index": 3
+          },
+          {
+            "source": "n3",
+            "index": 1
+          },
+          {
+            "source": "n3",
+            "index": 2
+          }
+        ]
+      },
+      {
+        "title": "Quantified dietary guidance to limit red meat",
+        "verdict": "agree",
+        "summary": "Both the Wikipedia article and WCRF source converge on the same concrete recommendation: limit red meat to no more than about three portions per week (350–500g cooked weight), with processed meat minimized further.",
+        "insights": [
+          {
+            "source": "n1",
+            "index": 3
+          },
+          {
+            "source": "n3",
+            "index": 3
+          }
+        ]
+      },
+      {
+        "title": "Biological/mechanistic basis for cancer risk",
+        "verdict": "agree",
+        "summary": "Sources point to mechanistic evidence, specifically haem iron's role in stimulating carcinogenic N-nitroso compound formation, as supporting the observational associations between red/processed meat and colorectal cancer.",
+        "insights": [
+          {
+            "source": "n2",
+            "index": 2
+          },
+          {
+            "source": "n3",
+            "index": 4
+          }
+        ]
+      },
+      {
+        "title": "Cardiovascular disease and diabetes risk from red meat",
+        "verdict": "single",
+        "summary": "A large-scale meta-analysis (over 4.4 million participants for CVD, 1.7 million for diabetes) found red meat consumption positively associated with CVD and T2DM, with stronger dose-related hazard ratios for processed vs. unprocessed red meat, and stronger associations in western settings; the authors call for more mechanistic research linking cardiometabolic and planetary health.",
+        "insights": [
+          {
+            "source": "n4",
+            "index": 0
+          },
+          {
+            "source": "n4",
+            "index": 1
+          },
+          {
+            "source": "n4",
+            "index": 2
+          },
+          {
+            "source": "n4",
+            "index": 3
+          },
+          {
+            "source": "n4",
+            "index": 4
+          }
+        ]
+      },
+      {
+        "title": "Scientific uncertainty and potential bias in the evidence base",
+        "verdict": "single",
+        "summary": "Despite consistent risk classifications, sources note important caveats: no established safe intake level has been determined, and industry-funded studies disproportionately report favorable or neutral cardiovascular outcomes for red meat compared to independently funded research, suggesting possible bias in parts of the evidence base.",
+        "insights": [
+          {
+            "source": "n1",
+            "index": 4
+          },
+          {
+            "source": "n2",
+            "index": 4
+          }
+        ]
+      }
+    ]
+  }
+}

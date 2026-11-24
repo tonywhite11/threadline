@@ -1,0 +1,10 @@
+node_modules/
+# Settings hold API keys; maps hold the full text of every page read. Both stay local.
+data/
+.env*
+# Map exports saved to the project root
+/*.json
+!/package.json
+!/package-lock.json
+/*.md
+!/README.md

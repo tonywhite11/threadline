@@ -1,0 +1,15 @@
+{
+  "name": "threadline",
+  "version": "2.1.2",
+  "private": true,
+  "description": "Turn one link, PDF or YouTube video into a map of source-grounded, quote-verified insights.",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test --test-concurrency=1 test/unit.test.mjs test/e2e.test.mjs"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {},
+  "devDependencies": {}
+}

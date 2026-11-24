@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Threadline</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="demo">
+  <script>window.THREADLINE_DEMO = true</script>
+  <header class="topbar">
+    <button class="icon-btn" id="libOpen" title="Library" aria-label="Toggle library"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    <button class="brand" id="brand" title="New map">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset=".55" stop-color="#ff4fd8"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><path d="M5 25C10 8 22 24 27 7" fill="none" stroke="url(#bg1)" stroke-width="2.6" stroke-linecap="round"/><circle cx="5" cy="25" r="3.2" fill="#7c5cff"/><circle cx="16" cy="15.5" r="2.6" fill="#ff4fd8"/><circle cx="27" cy="7" r="3.2" fill="#22d3ee"/></svg>
+      <span>Threadline</span>
+    </button>
+
+    <form class="composer" id="composer" autocomplete="off">
+      <div class="tabs" role="tablist" aria-label="Source type">
+        <button type="button" role="tab" data-kind="url" aria-selected="true">Link</button>
+        <button type="button" role="tab" data-kind="youtube" aria-selected="false">YouTube</button>
+        <button type="button" role="tab" data-kind="pdf" aria-selected="false">PDF</button>
+        <button type="button" role="tab" data-kind="text" aria-selected="false">Text</button>
+      </div>
+      <div class="field" id="field">
+        <input id="urlInput" type="text" inputmode="url" spellcheck="false" placeholder="Paste an article, paper, or any page URL">
+        <button type="button" id="pdfPick" class="pick" hidden>Choose a PDF…</button>
+        <input id="pdfFile" type="file" accept="application/pdf,.pdf" hidden>
+        <button type="button" id="textOpen" class="pick" hidden>Paste text…</button>
+      </div>
+      <div class="knobs">
+        <label class="knob" title="How many levels of links to follow">
+          <span class="kl">Depth</span>
+          <select id="depth"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+        </label>
+        <label class="knob" title="Links followed from each page">
+          <span class="kl">Links</span>
+          <select id="perPage"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+        </label>
+        <button type="button" class="knob toggle" id="linkMode" title="Smart: the AI picks which links are worth following. Fast: follows links in page order.">
+          <span class="dot"></span><span id="linkModeLabel">Smart links</span>
+        </button>
+      </div>
+      <button class="go" id="go" type="submit"><span>Explore</span></button>
+      <button class="stop" id="stop" type="button" hidden><span>Stop</span></button>
+    </form>
+
+    <div class="right">
+      <button class="provider" id="providerBtn" aria-haspopup="menu"><span class="pdot"></span><span id="providerLabel">…</span><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <div class="menu" id="providerMenu" role="menu" hidden></div>
+      <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+    </div>
+  </header>
+
+  <main class="layout" id="layout">
+    <aside class="library" id="library" aria-label="Saved maps">
+      <div class="lib-head">
+        <h2>Library</h2>
+        <button class="icon-btn small" id="libToggle" title="Collapse library" aria-label="Collapse library"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      </div>
+      <button class="new-map" id="newMap">+ New map</button>
+      <ul class="maps" id="maps"></ul>
+      <p class="lib-empty" id="libEmpty">Maps you explore are saved here automatically.</p>
+    </aside>
+
+    <section class="stage" id="stage">
+      <svg class="graph" id="graph" aria-label="Research map"></svg>
+
+      <div class="stage-head" id="stageHead" hidden>
+        <input class="map-title" id="mapTitle" aria-label="Map title" maxlength="160">
+        <div class="stage-actions">
+          <button class="chip add" id="addBtn" title="Add another link, PDF or text to this map"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Add source</button>
+          <button class="chip ai" id="synthBtn" title="Where the sources agree, disagree, and what they leave open"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h7M3 12h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Synthesis</button>
+          <button class="chip ai" id="askBtn" title="Ask a question and get an answer cited to the sources"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Ask</button>
+          <button class="chip" id="replayBtn" title="Watch how this map grew"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" fill="currentColor"/></svg><span>Replay</span></button>
+          <a class="chip" id="exportMd" download>Markdown</a>
+          <a class="chip" id="exportJson" download>JSON</a>
+        </div>
+      </div>
+
+      <div class="zoom" id="zoom" hidden>
+        <button class="icon-btn" id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+        <button class="icon-btn" id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+        <button class="icon-btn" id="zoomFit" title="Fit to screen" aria-label="Fit to screen"><svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+      </div>
+
+      <div class="legend" id="legend" hidden>
+        <span><i class="k-evidence"></i>Evidence</span>
+        <span><i class="k-claim"></i>Claim</span>
+        <span><i class="k-context"></i>Context</span>
+        <span><i class="k-caveat"></i>Caveat</span>
+      </div>
+
+      <div class="hero" id="hero">
+        <div class="hero-inner">
+          <p class="eyebrow">Source-grounded research maps</p>
+          <h1>Pull one thread.<br><span class="grad">See the whole weave.</span></h1>
+          <p class="lede">Start from an article, paper, PDF or YouTube video. Threadline follows the sources that matter, pulls out the key insights, and pins every one to the exact quote it came from.</p>
+          <div class="examples" id="examples">
+            <button data-url="https://en.wikipedia.org/wiki/Millimeter_wave_scanner">Wikipedia article</button>
+            <button data-url="https://arxiv.org/abs/1706.03762">arXiv paper</button>
+            <button data-url="https://www.youtube.com/watch?v=olaQ3-m271M" data-kind="youtube">YouTube video</button>
+          </div>
+          <ul class="steps">
+            <li><b>1</b>Reads the source</li>
+            <li><b>2</b>Picks the links worth following</li>
+            <li><b>3</b>Verifies every quote</li>
+          </ul>
+        </div>
+      </div>
+      <div class="drop" id="drop" hidden><div>Drop a PDF to explore it</div></div>
+    </section>
+
+    <aside class="reader" id="reader" aria-label="Source reader" hidden>
+      <div class="reader-head">
+        <div class="crumbs" id="crumbs"></div>
+        <button class="icon-btn small" id="readerClose" title="Close reader" aria-label="Close reader"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      </div>
+      <div class="reader-body" id="readerBody"></div>
+    </aside>
+  </main>
+
+  <footer class="activity" id="activity">
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="act-row">
+      <span class="status" id="statusText">Ready</span>
+      <span class="stats" id="stats"></span>
+      <button class="log-toggle" id="logToggle">Activity</button>
+    </div>
+    <ol class="log" id="log" hidden></ol>
+  </footer>
+
+  <div class="modal" id="textModal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="textTitleH">
+      <h2 id="textTitleH">Paste text</h2>
+      <p class="hint">Notes, a transcript, an article body — anything with a few paragraphs. Links inside it become threads to follow.</p>
+      <input id="textTitle" placeholder="Title (optional)" maxlength="200">
+      <textarea id="textBody" rows="12" placeholder="Paste here…"></textarea>
+      <div class="sheet-actions"><button class="ghost" data-close>Cancel</button><button class="primary" id="textGo">Explore text</button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="addModal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addH">
+      <h2 id="addH">Add a source to this map</h2>
+      <p class="hint">An opposing view, a newer study, a report, your own notes. It is read in light of this map's topic and joins the map next to the starting source, so Synthesis and Ask can compare it with everything else.</p>
+      <div class="atabs" role="tablist" aria-label="Source type">
+        <button type="button" role="tab" data-add="url" aria-selected="true">Link</button>
+        <button type="button" role="tab" data-add="pdf" aria-selected="false">PDF</button>
+        <button type="button" role="tab" data-add="text" aria-selected="false">Text</button>
+      </div>
+      <input id="addUrl" type="text" inputmode="url" spellcheck="false" placeholder="Paste a link: article, paper, PDF or YouTube video">
+      <button type="button" id="addPdfPick" class="pick wide" hidden>Choose a PDF…</button>
+      <input id="addPdfFile" type="file" accept="application/pdf,.pdf" hidden>
+      <div id="addTextBox" hidden>
+        <input id="addTextTitle" placeholder="Title (optional)" maxlength="200">
+        <textarea id="addText" rows="9" placeholder="Paste text…"></textarea>
+      </div>
+      <label class="addfollow">Follow its links
+        <select id="addFollow"><option value="0">No, just this source</option><option value="1">Yes, one level</option><option value="2">Yes, two levels</option></select>
+      </label>
+      <div class="sheet-actions"><button class="ghost" data-close>Cancel</button><button class="primary" id="addGo">Add source</button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="settingsModal" hidden>
+    <div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="setH">
+      <div class="sheet-top"><h2 id="setH">Settings</h2><button class="icon-btn small" data-close aria-label="Close"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
+      <div class="ptabs" id="ptabs" role="tablist"></div>
+      <div class="ppanel" id="ppanel"></div>
+      <h3>Exploring</h3>
+      <div class="grid2">
+        <label>Default depth<select id="sDepth"><option value="0">0 · just this source</option><option value="1">1 · its links</option><option value="2">2 · links of links</option><option value="3">3 · deep</option></select></label>
+        <label>Links per page<select id="sPerPage"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        <label>Page limit per map<input id="sMaxPages" type="number" min="1" max="60"></label>
+        <label>Link picking<select id="sLinkMode"><option value="smart">Smart — AI picks the best sources</option><option value="fast">Fast — follow links in page order</option></select></label>
+      </div>
+      <p class="hint" id="pdfHint"></p>
+      <div class="sheet-actions"><button class="ghost" data-close>Close</button><button class="primary" id="saveSettings">Save</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
