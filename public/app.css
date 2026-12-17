@@ -400,3 +400,8 @@ body.demo #addBtn,
 body.demo #askBtn { display: none !important; }
 .demo-note { flex: 1; min-width: 0; text-align: center; font-size: 13px; color: var(--muted, #9aa0b4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .demo-note a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- hosted: private-session notice under the top bar ---------- */
+body.hosted .topbar { flex-wrap: wrap; row-gap: 8px; }
+.session-note { flex-basis: 100%; order: 10; font-size: 12.5px; line-height: 1.4; color: var(--muted, #9aa0b4); text-align: center; padding: 6px 10px 0; border-top: 1px solid var(--line); }
+.session-note a { color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

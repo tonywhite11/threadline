@@ -64,11 +64,24 @@ You can switch providers from the menu next to the gear icon, and any model can 
 | `PORT` | Use a different port (default 4321) |
 | `THREADLINE_DATA` | Store settings and maps somewhere else (default `./data`) |
 | `THREADLINE_PDFTOTEXT` | Full path to a `pdftotext` executable |
+| `THREADLINE_HOSTED` | `1` runs the public, private-session web app (see below) |
+
+## Hosting it online (private sessions)
+
+Set `THREADLINE_HOSTED=1` to run Threadline as a public web app. `render.yaml` does this for a free Render service: in Render choose **New → Blueprint** and pick this repo.
+
+In hosted mode:
+
+- **Every visitor gets their own private session.** A random session cookie ties a browser to it. Nobody can see, change or export another visitor's maps, questions or settings.
+- **Each session starts with one example map**, so there's something to explore right away.
+- **Visitors bring their own Claude or OpenAI key.** It's kept only in that session's memory, never written to disk, never sent to the browser, and never shared. Your own `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` are ignored, so visitors can't spend your credits.
+- **Nothing is saved to disk.** A session and everything in it is deleted when the visitor clicks **End session**, after 2 hours idle, or when the server restarts (the free Render plan sleeps after 15 minutes without visitors). Visitors can export any map as Markdown or JSON to keep it.
+- **Safety limits:** Ollama and custom OpenAI addresses are turned off, pages are still fetched from public websites only, maps stop at 31 pages, PDFs up to 15 MB, 12 maps per session, and at most 4 AI jobs run at once across all visitors.
 
 ## Tests
 
 ```
-node --test --test-concurrency=1 test/unit.test.mjs test/e2e.test.mjs
+node --test --test-concurrency=1 test/unit.test.mjs test/e2e.test.mjs test/hosted.test.mjs
 ```
 
 The end-to-end tests run the real server against a local fixture website and mock Claude, OpenAI and Ollama servers, so they need no keys and no internet.

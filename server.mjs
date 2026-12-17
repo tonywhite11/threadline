@@ -1,6 +1,15 @@
-// Threadline local server. Node 22+, no dependencies.
+// Threadline server. Node 22+, no dependencies.
+//
+// Default: a local app that only answers on this computer, with one library in ./data.
+// Hosted (THREADLINE_HOSTED=1): a public web app where every visitor gets a private
+// session of their own. Each session starts with one example map, keeps its maps and
+// API key in server memory only, and is deleted after SESSION_IDLE_MIN of inactivity,
+// when the visitor ends it, or when the server restarts. Visitors never see each
+// other's sessions, and the server owner's keys are never used.
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createStore } from './lib/store.mjs';
@@ -13,11 +22,48 @@ import { synthesizeMap, askMap } from './lib/synthesis.mjs';
 import { spawn } from 'node:child_process';
 
 const APP_DIR = path.dirname(fileURLToPath(import.meta.url));
-const VERSION = '2.1.2';
+const VERSION = '2.2.0';
 
-export function createServer({ port = 4321, dataDir = path.join(APP_DIR, 'data') } = {}) {
-  const store = createStore(dataDir);
-  let run = null; // { controller, id }
+const SESSION_IDLE_MIN = 120;
+const MAX_SESSIONS = 400;          // oldest idle session is dropped past this
+const MAX_MAPS_PER_SESSION = 12;
+const MAX_ACTIVE_JOBS = 4;         // explorations + syntheses running at once, server-wide
+const EXAMPLE_MAP = '0bbac611-3494-41d1-9192-cb0c0336bf06'; // a demo map whose sources are openly licensed
+
+export function createServer({ port = 4321, dataDir = path.join(APP_DIR, 'data'), hosted = false, example = EXAMPLE_MAP } = {}) {
+  // ---- sessions. Local mode has exactly one, backed by ./data.
+  const local = hosted ? null : { store: createStore(dataDir), run: null, mapJob: null };
+  const sessions = new Map(); // sid -> { store, run, mapJob, last }
+  let seed = [];
+  if (hosted) {
+    try { seed = [readFileSync(path.join(APP_DIR, 'docs', 'maps', example + '.json'), 'utf8')]; } catch { seed = []; }
+  }
+  const newSession = () => ({ store: createStore(null, { memory: true, seed, maxMaps: MAX_MAPS_PER_SESSION }), run: null, mapJob: null, last: Date.now() });
+  const cookieOf = req => (String(req.headers.cookie || '').match(/(?:^|;\s*)tl_sid=([a-f0-9]{48})(?:;|$)/) || [])[1];
+  function sessionFor(req, res) {
+    if (!hosted) return local;
+    let sid = cookieOf(req), sess = sid && sessions.get(sid);
+    if (!sess) {
+      if (sessions.size >= MAX_SESSIONS) {
+        const idle = [...sessions].filter(([, v]) => !v.run && !v.mapJob).sort((a, b) => a[1].last - b[1].last)[0];
+        if (!idle) throw Object.assign(Error('Threadline is full right now. Try again in a few minutes.'), { status: 503 });
+        sessions.delete(idle[0]);
+      }
+      sid = randomBytes(24).toString('hex'); sess = newSession(); sessions.set(sid, sess);
+      const secure = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
+      res.setHeader('Set-Cookie', `tl_sid=${sid}; Path=/; HttpOnly; SameSite=Lax${secure}`);
+    }
+    sess.last = Date.now(); sess.sid = sid;
+    return sess;
+  }
+  if (hosted) {
+    setInterval(() => {
+      const cutoff = Date.now() - SESSION_IDLE_MIN * 60_000;
+      for (const [sid, v] of sessions) if (v.last < cutoff && !v.run && !v.mapJob) sessions.delete(sid);
+    }, 60_000).unref();
+  }
+  let activeJobs = 0;
+  const busy = () => hosted && activeJobs >= MAX_ACTIVE_JOBS;
 
   const allowedHosts = () => [`127.0.0.1:${port}`, `localhost:${port}`];
   const STATIC = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/graph.js': 'graph.js', '/app.css': 'app.css', '/favicon.svg': 'favicon.svg' };
@@ -32,7 +78,7 @@ export function createServer({ port = 4321, dataDir = path.join(APP_DIR, 'data')
     try { return text ? JSON.parse(text) : {}; } catch { throw Object.assign(Error('Invalid JSON.'), { status: 400 }); }
   }
 
-  async function resolveProvider(overrides = {}) {
+  async function resolveProvider(store, overrides = {}) {
     const s = await store.settings();
     const provider = PROVIDERS[overrides.provider] ? overrides.provider : s.provider;
     const model = (overrides.model || s.models[provider] || PROVIDERS[provider].defaultModel || '').trim();
@@ -40,10 +86,12 @@ export function createServer({ port = 4321, dataDir = path.join(APP_DIR, 'data')
     return { s, provider, model, key };
   }
 
-  async function handleExplore(req, res) {
-    const body = await readBody(req, 40_000_000);
-    if (run) return json(res, 409, { error: 'An exploration is already running. Stop it first.' });
-    const { s, provider, model, key } = await resolveProvider(body);
+  async function handleExplore(req, res, sess) {
+    const { store } = sess;
+    const body = await readBody(req, hosted ? 22_000_000 : 40_000_000);
+    if (sess.run) return json(res, 409, { error: 'An exploration is already running. Stop it first.' });
+    if (busy()) return json(res, 503, { error: 'Threadline is busy with other people\'s maps. Try again in a minute.' });
+    const { s, provider, model, key } = await resolveProvider(store, body);
     if (PROVIDERS[provider].needsKey && !key && !(provider === 'openai' && !/api\.openai\.com/.test(s.openaiBaseUrl))) {
       return json(res, 400, { error: `Add your ${PROVIDERS[provider].label} API key in Settings, or switch provider.`, needsSettings: true });
     }
@@ -64,7 +112,7 @@ export function createServer({ port = 4321, dataDir = path.join(APP_DIR, 'data')
     } else if (body.type === 'pdf') {
       const data = Buffer.from(String(body.data || ''), 'base64');
       if (data.length < 100) return json(res, 400, { error: 'Choose a PDF file first.' });
-      if (data.length > 28_000_000) return json(res, 413, { error: 'PDFs up to 28 MB are supported.' });
+      if (data.length > (hosted ? 15_000_000 : 28_000_000)) return json(res, 413, { error: `PDFs up to ${hosted ? 15 : 28} MB are supported.` });
       input = { type: 'pdf', data, name: String(body.name || 'document.pdf').slice(0, 200) };
     } else {
       try { input = { type: 'url', url: normalizeURL(body.url) }; } catch (e) { return json(res, 400, { error: e.message }); }
@@ -77,13 +125,17 @@ export function createServer({ port = 4321, dataDir = path.join(APP_DIR, 'data')
       // up to two levels of its own links.
       depth: base ? 1 + int(body.follow, 0, 2, 0) : int(body.depth, 0, 3, s.depth),
       perPage: int(body.perPage, 1, 6, s.perPage),
-      maxPages: base ? base.nodes.length + 1 + int(body.follow, 0, 2, 0) * int(body.perPage, 1, 6, s.perPage) * 4 : int(body.maxPages, 1, 60, s.maxPages),
+      maxPages: base ? base.nodes.length + 1 + int(body.follow, 0, 2, 0) * int(body.perPage, 1, 6, s.perPage) * 4 : int(body.maxPages, 1, hosted ? 31 : 60, s.maxPages),
       linkMode: body.linkMode === 'fast' || body.linkMode === 'smart' ? body.linkMode : s.linkMode,
       concurrency: provider === 'ollama' ? 1 : 4
     };
 
+    if (!base && hosted && (await store.listMaps()).length >= MAX_MAPS_PER_SESSION) {
+      return json(res, 409, { error: `This session holds up to ${MAX_MAPS_PER_SESSION} maps. Delete one to make room.` });
+    }
     const controller = new AbortController();
-    run = { controller };
+    const run = sess.run = { controller };
+    activeJobs++;
     res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
     res.flushHeaders();
     const emit = (type, data = {}) => { if (!res.writableEnded) res.write(JSON.stringify({ type, ...data }) + '\n'); };
@@ -96,28 +148,29 @@ export function createServer({ port = 4321, dataDir = path.join(APP_DIR, 'data')
       emit('fatal', { error: e.message });
     } finally {
       clearInterval(beat);
-      run = null;
+      sess.run = null; activeJobs--;
       res.end();
     }
   }
 
   // Map-level AI work (synthesis, questions). One at a time, and never while
   // an exploration is running, so a local model is not asked to do two jobs.
-  let mapJob = null;
-  async function handleMapAI(req, res, id, what) {
+  async function handleMapAI(req, res, id, what, sess) {
+    const { store } = sess;
     const body = await readBody(req, 20000);
-    if (run) return json(res, 409, { error: 'Wait for the exploration to finish first.' });
-    if (mapJob) return json(res, 409, { error: 'Threadline is already working on a request. Try again in a moment.' });
+    if (sess.run) return json(res, 409, { error: 'Wait for the exploration to finish first.' });
+    if (sess.mapJob) return json(res, 409, { error: 'Threadline is already working on a request. Try again in a moment.' });
+    if (busy()) return json(res, 503, { error: 'Threadline is busy with other people\'s maps. Try again in a minute.' });
     const map = await store.getMap(id);
     if (!map) return json(res, 404, { error: 'Map not found.' });
-    const { s, provider, model, key } = await resolveProvider(body);
+    const { s, provider, model, key } = await resolveProvider(store, body);
     if (PROVIDERS[provider].needsKey && !key && !(provider === 'openai' && !/api\.openai\.com/.test(s.openaiBaseUrl))) {
       return json(res, 400, { error: `Add your ${PROVIDERS[provider].label} API key in Settings, or switch provider.`, needsSettings: true });
     }
     if (!model) return json(res, 400, { error: `Choose a ${PROVIDERS[provider].label} model in Settings.`, needsSettings: true });
     const controller = new AbortController();
     res.on('close', () => { if (!res.writableFinished) controller.abort(Error('Stopped.')); });
-    mapJob = controller;
+    sess.mapJob = controller; activeJobs++;
     try {
       const ctx = { provider, model, key, signal: controller.signal, cfg: { openaiBaseUrl: s.openaiBaseUrl, ollamaHost: s.ollamaHost, ollamaContext: s.ollamaContext } };
       const result = what === 'synthesize' ? await synthesizeMap(map, ctx) : await askMap(map, body.question, ctx);
@@ -130,13 +183,19 @@ export function createServer({ port = 4321, dataDir = path.join(APP_DIR, 'data')
       fresh.updatedAt = new Date().toISOString();
       await store.saveMap(fresh);
       return json(res, 200, { result, usage: fresh.usage });
-    } finally { mapJob = null; }
+    } finally { sess.mapJob = null; activeJobs--; }
   }
 
   const server = http.createServer(async (req, res) => {
     const origin = `http://127.0.0.1:${port}`;
-    if (!allowedHosts().includes(req.headers.host)) return json(res, 403, { error: 'Threadline only answers on this computer.' });
-    if (req.headers.origin && ![origin, `http://localhost:${port}`].includes(req.headers.origin)) return json(res, 403, { error: 'Cross-site requests are blocked.' });
+    if (hosted) {
+      // Same-origin only: the page's own host, over http or https.
+      const host = String(req.headers.host || '');
+      if (req.headers.origin && ![`https://${host}`, `http://${host}`].includes(req.headers.origin)) return json(res, 403, { error: 'Cross-site requests are blocked.' });
+    } else {
+      if (!allowedHosts().includes(req.headers.host)) return json(res, 403, { error: 'Threadline only answers on this computer.' });
+      if (req.headers.origin && ![origin, `http://localhost:${port}`].includes(req.headers.origin)) return json(res, 403, { error: 'Cross-site requests are blocked.' });
+    }
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Frame-Options', 'DENY');
@@ -148,7 +207,22 @@ export function createServer({ port = 4321, dataDir = path.join(APP_DIR, 'data')
         return json(res, 415, { error: 'JSON required.' });
       }
       if (p === '/api/health' && req.method === 'GET') {
-        return json(res, 200, { app: 'threadline', version: VERSION, running: !!run, pdftotext: !!findPdftotext() });
+        return json(res, 200, { app: 'threadline', version: VERSION, running: !!local?.run, hosted, sessionIdleMin: hosted ? SESSION_IDLE_MIN : null, pdftotext: !!findPdftotext() });
+      }
+      if (req.method === 'GET' && STATIC[p]) {
+        if (hosted && p !== '/' && p !== '/index.html') { /* assets need no session */ } else sessionFor(req, res);
+        const file = STATIC[p];
+        const body = await readFile(path.join(APP_DIR, 'public', file));
+        res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)], 'Cache-Control': 'no-cache' });
+        return res.end(body);
+      }
+      const sess = sessionFor(req, res);
+      const { store } = sess;
+      if (hosted && p === '/api/session' && req.method === 'DELETE') {
+        sess.run?.controller.abort(Error('Session ended.')); sess.mapJob?.abort(Error('Session ended.'));
+        sessions.delete(sess.sid);
+        res.setHeader('Set-Cookie', 'tl_sid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+        return json(res, 200, { ok: true });
       }
       if (p === '/api/settings' && req.method === 'GET') return json(res, 200, { ...(await store.publicSettings()), providers: PROVIDERS });
       if (p === '/api/settings' && req.method === 'PUT') {
@@ -157,23 +231,25 @@ export function createServer({ port = 4321, dataDir = path.join(APP_DIR, 'data')
       }
       if (p === '/api/models' && req.method === 'POST') {
         const body = await readBody(req, 16_000);
-        const { s, provider, key } = await resolveProvider(body);
+        const { s, provider, key } = await resolveProvider(store, body);
         if (PROVIDERS[provider].needsKey && !key && provider === 'claude') return json(res, 400, { error: 'Add your Claude API key first.' });
+        if (hosted && provider === 'ollama') return json(res, 400, { error: 'Ollama runs on your own computer, so it is not available online.' });
+        if (hosted && provider === 'openai' && !key) return json(res, 400, { error: 'Add your OpenAI API key first.' });
         const models = await listModels({ provider, key, cfg: s, signal: AbortSignal.timeout(20000) });
         return json(res, 200, { provider, models });
       }
-      if (p === '/api/explore' && req.method === 'POST') return await handleExplore(req, res);
-      if (p === '/api/shutdown' && req.method === 'POST') {
+      if (p === '/api/explore' && req.method === 'POST') return await handleExplore(req, res, sess);
+      if (p === '/api/shutdown' && req.method === 'POST' && !hosted) {
         // Used by the launcher to swap an old running copy for updated code.
-        if (run) return json(res, 409, { error: 'An exploration is running.' });
+        if (sess.run) return json(res, 409, { error: 'An exploration is running.' });
         json(res, 200, { ok: true });
         setTimeout(() => process.exit(0), 150);
         return;
       }
-      if (p === '/api/stop' && req.method === 'POST') { run?.controller.abort(Error('Stopped.')); return json(res, 200, { ok: true }); }
+      if (p === '/api/stop' && req.method === 'POST') { sess.run?.controller.abort(Error('Stopped.')); return json(res, 200, { ok: true }); }
       if (p === '/api/maps' && req.method === 'GET') return json(res, 200, { maps: await store.listMaps() });
       const ai = p.match(/^\/api\/maps\/([\w-]{6,64})\/(synthesize|ask)$/);
-      if (ai && req.method === 'POST') return await handleMapAI(req, res, ai[1], ai[2]);
+      if (ai && req.method === 'POST') return await handleMapAI(req, res, ai[1], ai[2], sess);
       const qa = p.match(/^\/api\/maps\/([\w-]{6,64})\/qa$/);
       if (qa && req.method === 'DELETE') {
         const map = await store.getMap(qa[1]);
@@ -198,19 +274,13 @@ export function createServer({ port = 4321, dataDir = path.join(APP_DIR, 'data')
         if (req.method === 'DELETE' && !exp) { await store.deleteMap(id); return json(res, 200, { ok: true }); }
         if (req.method === 'PATCH' && !exp) { const b = await readBody(req, 8000); return json(res, 200, await store.renameMap(id, b.title)); }
       }
-      if (req.method === 'GET' && STATIC[p]) {
-        const file = STATIC[p];
-        const body = await readFile(path.join(APP_DIR, 'public', file));
-        res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)], 'Cache-Control': 'no-cache' });
-        return res.end(body);
-      }
       return json(res, 404, { error: 'Not found.' });
     } catch (e) {
       if (!res.headersSent) json(res, e.status || 400, { error: e.message });
       else res.end();
     }
   });
-  return { server, store, listen: () => new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', () => resolve(server)); }) };
+  return { server, store: local?.store, sessions, listen: () => new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, hosted ? '0.0.0.0' : '127.0.0.1', () => resolve(server)); }) };
 }
 
 function openBrowser(url) {
@@ -224,6 +294,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (major < 22) { console.error(`Threadline needs Node.js 22 or newer (you have ${process.version}). Get it from https://nodejs.org`); process.exit(1); }
   const port = Number(process.env.PORT || 4321);
   const url = `http://127.0.0.1:${port}/`;
+  if (process.env.THREADLINE_HOSTED === '1') {
+    createServer({ port, hosted: true }).listen().then(() => console.log(`Threadline v${VERSION} (hosted, private sessions) on port ${port}`), e => { console.error(e.message); process.exit(1); });
+  } else {
   const { listen } = createServer({ port, dataDir: process.env.THREADLINE_DATA || undefined });
   listen().then(() => {
     console.log(`Threadline v${VERSION} is running at ${url}`);
@@ -254,4 +327,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     } else console.error(e.message);
     process.exit(1);
   });
+  }
 }

@@ -39,6 +39,9 @@ const graph = createGraph($('#graph'), {
 // The web demo (scripts/build-demo.mjs) has no server: saved maps are static
 // JSON next to the page, and anything that needs the AI or the disk is refused.
 const DEMO = !!window.THREADLINE_DEMO;
+// Hosted online (server says so): private per-visitor session, no Ollama, no custom endpoints.
+let HOSTED = false;
+const PROVIDER_IDS = () => (HOSTED ? ['claude', 'openai'] : ['claude', 'openai', 'ollama']);
 const DEMO_MSG = 'This is a read-only demo. Run Threadline on your own computer to map new sources.';
 const DEMO_SETTINGS = {
   provider: 'claude', models: { claude: 'claude-sonnet-5', openai: '', ollama: '' },
@@ -116,7 +119,7 @@ $('#providerBtn').addEventListener('click', ev => {
   const m = $('#providerMenu');
   if (!m.hidden) { m.hidden = true; return; }
   m.replaceChildren();
-  for (const p of ['claude', 'openai', 'ollama']) {
+  for (const p of PROVIDER_IDS()) {
     const s = state.settings;
     const b = el('button');
     const d = el('span', 'pdot ' + (providerReady(s, p) ? p : 'warn'));
@@ -150,6 +153,7 @@ function openSettings(tab) {
   const s = state.settings;
   draft = { provider: s.provider, models: { ...s.models }, keys: {}, openaiBaseUrl: s.openaiBaseUrl, ollamaHost: s.ollamaHost, ollamaContext: s.ollamaContext, removeKeys: {} };
   drafTab = tab || s.provider;
+  if (HOSTED && drafTab === 'ollama') drafTab = 'claude';
   $('#sDepth').value = String(s.depth);
   $('#sPerPage').value = String(s.perPage);
   $('#sMaxPages').value = String(s.maxPages);
@@ -164,7 +168,7 @@ function renderPTabs() {
   const s = state.settings;
   const tabs = $('#ptabs');
   tabs.replaceChildren();
-  for (const p of ['claude', 'openai', 'ollama']) {
+  for (const p of PROVIDER_IDS()) {
     const b = el('button', 'ptab' + (drafTab === p ? ' sel' : ''));
     b.type = 'button';
     const head = el('b');
@@ -190,7 +194,7 @@ function renderPPanel() {
     panel.append(lab);
     const line = el('div', 'keyline');
     if (s.keys[p].set && !draft.removeKeys[p]) {
-      line.append(el('span', 'ok', '● Key saved'), el('span', '', s.keys[p].source === 'environment' ? `from ${s.providers[p].env}` : 'stored locally in data/settings.json'));
+      line.append(el('span', 'ok', '● Key saved'), el('span', '', HOSTED ? 'for this session only, never written to disk' : s.keys[p].source === 'environment' ? `from ${s.providers[p].env}` : 'stored locally in data/settings.json'));
       if (s.keys[p].source === 'settings') {
         const rm = el('button', '', 'Remove');
         rm.type = 'button';
@@ -199,8 +203,9 @@ function renderPPanel() {
       }
     } else line.append(el('span', '', p === 'claude' ? 'Get a key at console.anthropic.com' : 'Get a key at platform.openai.com'));
     panel.append(line);
+    if (HOSTED) panel.append(el('div', 'hint', 'Your key is used only for your own maps in this browser session. It is never saved to disk, never shown to anyone, and is deleted when the session ends.'));
   }
-  if (p === 'openai') {
+  if (p === 'openai' && !HOSTED) {
     const lab = el('label', '', 'Base URL (change for OpenRouter, LM Studio or other compatible servers)');
     const inp = el('input'); inp.value = draft.openaiBaseUrl; inp.spellcheck = false;
     inp.addEventListener('input', () => { draft.openaiBaseUrl = inp.value; });
@@ -1215,14 +1220,36 @@ $('#libOpen').addEventListener('click', () => $('#layout').classList.toggle('lib
     note.append(a);
     $('#composer').after(note); // the composer stays in the DOM, hidden by CSS, so code that reads it still works
   }
+  if (!DEMO) {
+    try { HOSTED = !!(await api('/api/health')).hosted; } catch {}
+  }
+  if (HOSTED) {
+    document.body.classList.add('hosted');
+    const note = el('div', 'session-note');
+    note.append(el('span', '', '🔒 Private session: only you can see these maps. They and your API key are deleted when you end the session or after 2 hours idle. Export anything you want to keep. '));
+    const end = el('a', '', 'End session');
+    end.href = '#'; end.addEventListener('click', async ev => {
+      ev.preventDefault();
+      if (!confirm('End this session? Your maps and API key on this site will be deleted. Export any map you want to keep first.')) return;
+      try { await api('/api/session', { method: 'DELETE' }); } catch {}
+      sessionStorage.clear(); location.reload();
+    });
+    note.append(end);
+    $('.topbar').append(note);
+  }
   try {
     await loadSettings();
-    if (!DEMO && !providerReady()) setStatus('Welcome — open Settings to add an API key or pick an Ollama model.');
+    if (!DEMO && !providerReady()) setStatus(HOSTED ? 'Welcome — explore the example map, or open Settings and add your own Claude or OpenAI key to map a new source.' : 'Welcome — open Settings to add an API key or pick an Ollama model.');
   } catch (e) { toast('Could not reach the Threadline server: ' + e.message, 'error'); }
   if (DEMO) {
     await refreshLibrary();
     if (state.maps[0]) await openMap(state.maps[0].id);
     return;
+  }
+  if (HOSTED && !sessionStorage.getItem('tl_seen')) {
+    sessionStorage.setItem('tl_seen', '1');
+    await refreshLibrary();
+    if (state.maps[0]) { await openMap(state.maps[0].id); return; }
   }
   refreshLibrary();
   showStage();

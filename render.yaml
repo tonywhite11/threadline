@@ -1,0 +1,19 @@
+# One-click hosting on Render (free plan): Dashboard -> New -> Blueprint -> pick this repo.
+# Runs Threadline in hosted mode: every visitor gets a private session that starts with
+# one example map. Visitors bring their own Claude or OpenAI key; it stays in that
+# session's memory only. Do NOT add ANTHROPIC_API_KEY or OPENAI_API_KEY here: hosted
+# mode ignores them anyway, so visitors can never spend your credits.
+services:
+  - type: web
+    name: threadline
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node server.mjs
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: THREADLINE_HOSTED
+        value: "1"
+      - key: NODE_VERSION
+        value: "22"
